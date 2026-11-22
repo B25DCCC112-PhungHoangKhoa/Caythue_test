@@ -18,14 +18,13 @@ interface SepayWebhookBody {
 
 export async function handleSepayPaymentWebhook(req: Request, res: Response): Promise<void> {
   try {
-    const webhookKey = process.env.SEPAY_WEBHOOK_KEY?.trim();
+    const webhookKey = process.env.SEPAY_WEBHOOK_KEY;
     if (webhookKey) {
-      const authHeader = (req.headers.authorization || '').trim();
-      const match = authHeader.match(/^Bearer\s+(.+)$/i);
-
-      if (!match || match[1].trim() !== webhookKey) {
-        console.warn('[SePay Webhook] Unauthorized webhook attempt. Received header:', authHeader);
-        res.status(401).json({ success: false, message: 'Unauthorized: Invalid Bearer token' });
+      const authHeader = (req.headers['x-api-key'] as string);
+      const expectedHeader = `Apikey ${webhookKey}`;
+      if (authHeader !== expectedHeader && authHeader !== webhookKey) {
+        console.warn('[SePay Webhook] Unauthorized webhook attempt:', authHeader);
+        res.status(401).json({ success: false, message: 'Unauthorized' });
         return;
       }
     }

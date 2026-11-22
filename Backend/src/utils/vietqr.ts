@@ -9,11 +9,11 @@ export interface BankConfig {
 export class VietQRService {
   public static getBankConfig(): BankConfig {
     return {
-      bin: process.env.BANK_BIN || '970418',
-      accountNo: process.env.BANK_ACCOUNT_NO || '1210512384',
-      accountName: process.env.BANK_ACCOUNT_NAME || 'NGUYEN TUAN VINH',
-      bankName: process.env.BANK_NAME || 'BIDV',
-      branch: process.env.BANK_BRANCH || 'Thành phố Lào Cai'
+      bin: process.env.BANK_BIN!,
+      accountNo: process.env.BANK_ACCOUNT_NO!,
+      accountName: process.env.BANK_ACCOUNT_NAME!,
+      bankName: process.env.BANK_NAME!,
+      branch: process.env.BANK_BRANCH!
     };
   }
 
