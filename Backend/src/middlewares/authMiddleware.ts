@@ -26,14 +26,35 @@ export class AuthMiddleware {
     try {
       const secret = process.env.JWT_SECRET || 'default_jwt_secret';
       const decoded = jwt.verify(token, secret) as AuthJwtPayload;
+
+      // Reject refresh token if used as access token
+      if (decoded.type && decoded.type !== 'access') {
+        res.status(401).json({
+          success: false,
+          code: 'INVALID_TOKEN_TYPE',
+          message: 'Token không đúng định dạng Access Token'
+        });
+        return;
+      }
+
       req.user = {
         id: decoded.id,
         role: decoded.role
       };
       next();
-    } catch {
+    } catch (error) {
+      if (error instanceof jwt.TokenExpiredError) {
+        res.status(401).json({
+          success: false,
+          code: 'TOKEN_EXPIRED',
+          message: 'Access Token đã hết hạn'
+        });
+        return;
+      }
+
       res.status(401).json({
         success: false,
+        code: 'INVALID_TOKEN',
         message: 'Token không hợp lệ hoặc đã hết hạn'
       });
     }

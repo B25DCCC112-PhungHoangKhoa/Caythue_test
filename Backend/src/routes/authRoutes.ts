@@ -6,6 +6,8 @@ const router = Router();
 
 router.post('/register', AuthController.register);
 router.post('/login', AuthController.login);
+router.post('/refresh', AuthController.refreshToken);
+router.post('/logout', AuthController.logout);
 router.get('/me', AuthMiddleware.verifyToken, AuthController.getMe);
 
 export default router;

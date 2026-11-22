@@ -1,10 +1,48 @@
 import type { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { User } from '../models/User.js';
-import type { RegisterRequestBody, LoginRequestBody } from '../types/index.js';
+import { User, type IUser } from '../models/User.js';
+import type {
+  RegisterRequestBody,
+  LoginRequestBody,
+  RefreshTokenRequestBody,
+  LogoutRequestBody,
+  AuthJwtPayload
+} from '../types/index.js';
+
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+}
 
 export class AuthController {
+  /**
+   * Helper function to generate Access Token (short-lived) & Refresh Token (long-lived)
+   */
+  public static generateTokens(user: IUser): TokenPair {
+    const accessSecret = process.env.JWT_SECRET || 'default_jwt_secret';
+    const refreshSecret = process.env.JWT_REFRESH_SECRET || `${accessSecret}_refresh`;
+    const accessExpiresIn = (process.env.JWT_ACCESS_EXPIRES_IN || '15m') as any;
+    const refreshExpiresIn = (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as any;
+
+    const accessPayload: AuthJwtPayload = {
+      id: user._id.toString(),
+      role: user.role,
+      type: 'access'
+    };
+
+    const refreshPayload: AuthJwtPayload = {
+      id: user._id.toString(),
+      role: user.role,
+      type: 'refresh'
+    };
+
+    const accessToken = jwt.sign(accessPayload, accessSecret, { expiresIn: accessExpiresIn });
+    const refreshToken = jwt.sign(refreshPayload, refreshSecret, { expiresIn: refreshExpiresIn });
+
+    return { accessToken, refreshToken };
+  }
+
   public static async register(
     req: Request<Record<string, never>, unknown, RegisterRequestBody>,
     res: Response,
@@ -49,19 +87,16 @@ export class AuthController {
         role: 'client'
       });
 
-      const jwtSecret = process.env.JWT_SECRET || 'default_jwt_secret';
-      const token = jwt.sign(
-        {
-          id: newUser._id.toString(),
-          role: newUser.role
-        },
-        jwtSecret,
-        { expiresIn: '7d' }
-      );
+      // Generate Access & Refresh tokens
+      const { accessToken, refreshToken } = AuthController.generateTokens(newUser);
+      newUser.refreshToken = refreshToken;
+      await newUser.save();
 
       res.status(201).json({
         success: true,
-        token,
+        accessToken,
+        refreshToken,
+        token: accessToken, // Maintain backward compatibility
         user: {
           id: newUser._id.toString(),
           name: newUser.name,
@@ -109,19 +144,16 @@ export class AuthController {
         return;
       }
 
-      const jwtSecret = process.env.JWT_SECRET || 'default_jwt_secret';
-      const token = jwt.sign(
-        {
-          id: user._id.toString(),
-          role: user.role
-        },
-        jwtSecret,
-        { expiresIn: '7d' }
-      );
+      // Generate Access & Refresh tokens
+      const { accessToken, refreshToken } = AuthController.generateTokens(user);
+      user.refreshToken = refreshToken;
+      await user.save();
 
       res.status(200).json({
         success: true,
-        token,
+        accessToken,
+        refreshToken,
+        token: accessToken, // Maintain backward compatibility
         user: {
           id: user._id.toString(),
           name: user.name,
@@ -129,6 +161,117 @@ export class AuthController {
           role: user.role,
           phoneNumber: user.phoneNumber
         }
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Refresh Token Endpoint: Validates refresh token and generates a new pair (Rotation)
+   */
+  public static async refreshToken(
+    req: Request<Record<string, never>, unknown, RefreshTokenRequestBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const rawToken = req.body?.refreshToken || req.headers['x-refresh-token'];
+      const refreshToken = typeof rawToken === 'string' ? rawToken.trim() : '';
+
+      if (!refreshToken) {
+        res.status(400).json({
+          success: false,
+          code: 'REFRESH_TOKEN_REQUIRED',
+          message: 'Refresh token là bắt buộc'
+        });
+        return;
+      }
+
+      const accessSecret = process.env.JWT_SECRET || 'default_jwt_secret';
+      const refreshSecret = process.env.JWT_REFRESH_SECRET || `${accessSecret}_refresh`;
+
+      let decoded: AuthJwtPayload;
+      try {
+        decoded = jwt.verify(refreshToken, refreshSecret) as AuthJwtPayload;
+      } catch {
+        res.status(401).json({
+          success: false,
+          code: 'INVALID_REFRESH_TOKEN',
+          message: 'Refresh token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.'
+        });
+        return;
+      }
+
+      if (decoded.type && decoded.type !== 'refresh') {
+        res.status(401).json({
+          success: false,
+          code: 'INVALID_TOKEN_TYPE',
+          message: 'Token cung cấp không phải là Refresh Token'
+        });
+        return;
+      }
+
+      const user = await User.findById(decoded.id);
+      if (!user) {
+        res.status(404).json({
+          success: false,
+          message: 'Người dùng không tồn tại'
+        });
+        return;
+      }
+
+      // Check if provided refresh token matches the user's stored token (Revocation / Reuse protection)
+      if (user.refreshToken && user.refreshToken !== refreshToken) {
+        // Potential reuse attack detected: invalidate token
+        user.refreshToken = null;
+        await user.save();
+        res.status(403).json({
+          success: false,
+          code: 'TOKEN_REUSE_DETECTED',
+          message: 'Phát hiện phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.'
+        });
+        return;
+      }
+
+      // Generate new token pair (Token Rotation)
+      const newTokens = AuthController.generateTokens(user);
+      user.refreshToken = newTokens.refreshToken;
+      await user.save();
+
+      res.status(200).json({
+        success: true,
+        accessToken: newTokens.accessToken,
+        refreshToken: newTokens.refreshToken,
+        token: newTokens.accessToken // Backward compatibility
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Logout Endpoint: Invalidates stored refresh token
+   */
+  public static async logout(
+    req: Request<Record<string, never>, unknown, LogoutRequestBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const userId = req.user?.id;
+      const rawToken = req.body?.refreshToken;
+      const refreshToken = typeof rawToken === 'string' ? rawToken.trim() : '';
+
+      if (userId) {
+        await User.findByIdAndUpdate(userId, { refreshToken: null });
+      } else if (refreshToken) {
+        await User.findOneAndUpdate({ refreshToken }, { refreshToken: null });
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Đăng xuất thành công'
       });
     } catch (error) {
       next(error);

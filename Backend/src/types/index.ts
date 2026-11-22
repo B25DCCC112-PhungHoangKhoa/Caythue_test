@@ -164,4 +164,13 @@ export interface CreateReviewRequestBody {
 export interface AuthJwtPayload {
   id: string;
   role: 'client' | 'admin';
+  type?: 'access' | 'refresh';
+}
+
+export interface RefreshTokenRequestBody {
+  refreshToken: string;
+}
+
+export interface LogoutRequestBody {
+  refreshToken?: string;
 }

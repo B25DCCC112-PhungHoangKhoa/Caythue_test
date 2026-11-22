@@ -32,6 +32,10 @@ export const userSchema = new Schema(
       type: String,
       trim: true,
       default: null
+    },
+    refreshToken: {
+      type: String,
+      default: null
     }
   },
   { timestamps: true }
