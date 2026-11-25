@@ -69,7 +69,7 @@ export class GameController {
       next(error);
     }
   }
-
+//admin CRUD games
   public static async createGame(
     req: Request<Record<string, never>, unknown, CreateGameRequestBody>,
     res: Response,

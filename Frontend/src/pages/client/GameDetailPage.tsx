@@ -218,7 +218,7 @@ export const GameDetailPage: React.FC = () => {
 
   const customOptionsList: ICustomOption[] =
     selectedService?.customOptions && selectedService.customOptions.length > 0
-      ? selectedService.customOptions
+      ? selectedService.customOptions.filter((opt) => opt.isActive !== false)
       : [];
 
   const handleHireNow = async (e: React.FormEvent) => {
@@ -536,76 +536,78 @@ export const GameDetailPage: React.FC = () => {
             )}
 
             {/* 4. Tùy chọn mở rộng */}
-            <div className="space-y-3 pt-2">
-              <label className="block text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-orange-600" />
-                Tùy chọn mở rộng
-              </label>
+            {customOptionsList.length > 0 && (
+              <div className="space-y-3 pt-2">
+                <label className="block text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                  <Zap className="w-4 h-4 text-orange-600" />
+                  Tùy chọn mở rộng
+                </label>
 
-              {/* Checkboxes List */}
-              <div className="space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                {customOptionsList.map((opt) => {
-                  const state = customOptionsSelection[opt.key] || {
-                    selected: false,
-                    inputValue: '',
-                  };
-                  return (
-                    <label
-                      key={opt.key}
-                      className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 hover:text-slate-900 select-none transition-colors"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={state.selected}
-                        onChange={() => toggleCustomOption(opt.key)}
-                        className="w-4 h-4 rounded text-orange-600 focus:ring-orange-500 border-slate-300"
-                      />
-                      <span className="font-medium">{opt.name}</span>
-                      {opt.percentage > 0 && (
-                        <span className="text-orange-600 font-semibold font-mono text-xs">
-                          +{opt.percentage.toFixed(2)}%
-                        </span>
-                      )}
-                      {opt.description && (
-                        <span
-                          className="text-slate-400 hover:text-slate-600 cursor-help"
-                          title={opt.description}
-                        >
-                          <Info className="w-3.5 h-3.5 inline ml-0.5" />
-                        </span>
-                      )}
-                    </label>
-                  );
-                })}
-              </div>
-
-              {/* Dynamic Inputs */}
-              <div className="space-y-2.5 pt-1">
-                {customOptionsList
-                  .filter((opt) => opt.requiresInput && customOptionsSelection[opt.key]?.selected)
-                  .map((opt) => {
-                    const state = customOptionsSelection[opt.key];
+                {/* Checkboxes List */}
+                <div className="space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                  {customOptionsList.map((opt) => {
+                    const state = customOptionsSelection[opt.key] || {
+                      selected: false,
+                      inputValue: '',
+                    };
                     return (
-                      <div key={opt.key} className="space-y-1">
-                        <label className="block text-xs font-medium text-slate-700 flex items-center gap-1">
-                          <span>{opt.name}</span>
-                          <span className="text-rose-500">*</span>
-                        </label>
+                      <label
+                        key={opt.key}
+                        className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 hover:text-slate-900 select-none transition-colors"
+                      >
                         <input
-                          type="text"
-                          required
-                          placeholder={opt.inputPlaceholder || `Nhập thông tin cho ${opt.name}…`}
-                          value={state?.inputValue || ''}
-                          onChange={(e) => {
-                            setCustomOptionInput(opt.key, e.target.value);
-                          }}
-                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-orange-500 transition-colors"
+                          type="checkbox"
+                          checked={state.selected}
+                          onChange={() => toggleCustomOption(opt.key)}
+                          className="w-4 h-4 rounded text-orange-600 focus:ring-orange-500 border-slate-300"
                         />
-                      </div>
+                        <span className="font-medium">{opt.name}</span>
+                        {opt.percentage > 0 && (
+                          <span className="text-orange-600 font-semibold font-mono text-xs">
+                            +{opt.percentage.toFixed(2)}%
+                          </span>
+                        )}
+                        {opt.description && (
+                          <span
+                            className="text-slate-400 hover:text-slate-600 cursor-help"
+                            title={opt.description}
+                          >
+                            <Info className="w-3.5 h-3.5 inline ml-0.5" />
+                          </span>
+                        )}
+                      </label>
                     );
                   })}
+                </div>
+
+                {/* Dynamic Inputs */}
+                <div className="space-y-2.5 pt-1">
+                  {customOptionsList
+                    .filter((opt) => opt.requiresInput && customOptionsSelection[opt.key]?.selected)
+                    .map((opt) => {
+                      const state = customOptionsSelection[opt.key];
+                      return (
+                        <div key={opt.key} className="space-y-1">
+                          <label className="block text-xs font-medium text-slate-700 flex items-center gap-1">
+                            <span>{opt.name}</span>
+                            <span className="text-rose-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            placeholder={opt.inputPlaceholder || `Nhập thông tin cho ${opt.name}…`}
+                            value={state?.inputValue || ''}
+                            onChange={(e) => {
+                              setCustomOptionInput(opt.key, e.target.value);
+                            }}
+                            className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-orange-500 transition-colors"
+                          />
+                        </div>
+                      );
+                    })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* 5. In-game credentials */}
             <div className="pt-3 border-t border-slate-200 space-y-3">
