@@ -1,5 +1,5 @@
 import { RankTier } from '../models/RankTier.js';
-import { Service, DEFAULT_CUSTOM_OPTIONS } from '../models/Service.js';
+import { Service } from '../models/Service.js';
 import type { CalculatePriceResult, SelectedCustomOption } from '../types/index.js';
 
 export interface PriceCalculationParams {
@@ -63,10 +63,7 @@ export class PriceCalculator {
       inputValue?: string;
     }> = [];
 
-    const availableOptions =
-      service.customOptions && service.customOptions.length > 0
-        ? service.customOptions
-        : DEFAULT_CUSTOM_OPTIONS;
+    const availableOptions = service.customOptions;
 
     if (customOptions && Array.isArray(customOptions) && customOptions.length > 0) {
       for (const item of customOptions) {

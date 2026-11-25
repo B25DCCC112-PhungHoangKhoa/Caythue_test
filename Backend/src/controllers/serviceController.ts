@@ -30,18 +30,10 @@ export class ServiceController {
 
       const services = await Service.find(query).populate('gameId', 'name slug thumbnail');
 
-      const mappedServices = services.map((s) => {
-        const obj = s.toObject();
-        if (!obj.customOptions || obj.customOptions.length === 0) {
-          obj.customOptions = DEFAULT_CUSTOM_OPTIONS as any;
-        }
-        return obj;
-      });
-
       res.status(200).json({
         success: true,
-        count: mappedServices.length,
-        services: mappedServices
+        count: services.length,
+        services
       });
     } catch (error) {
       next(error);
@@ -65,14 +57,9 @@ export class ServiceController {
         return;
       }
 
-      const obj = service.toObject();
-      if (!obj.customOptions || obj.customOptions.length === 0) {
-        obj.customOptions = DEFAULT_CUSTOM_OPTIONS as any;
-      }
-
       res.status(200).json({
         success: true,
-        service: obj
+        service
       });
     } catch (error) {
       next(error);
@@ -96,14 +83,9 @@ export class ServiceController {
         return;
       }
 
-      const customOptions =
-        service.customOptions && service.customOptions.length > 0
-          ? service.customOptions
-          : DEFAULT_CUSTOM_OPTIONS;
-
       res.status(200).json({
         success: true,
-        customOptions
+        customOptions: service.customOptions
       });
     } catch (error) {
       next(error);
@@ -195,8 +177,12 @@ export class ServiceController {
 
       const parsedCustomOptions =
         typeof customOptions === 'string'
-          ? JSON.parse(customOptions)
-          : customOptions || DEFAULT_CUSTOM_OPTIONS;
+          ? customOptions.trim()
+            ? JSON.parse(customOptions)
+            : DEFAULT_CUSTOM_OPTIONS
+          : Array.isArray(customOptions)
+            ? customOptions
+            : DEFAULT_CUSTOM_OPTIONS;
 
       const service = await Service.create({
         gameId,
@@ -256,10 +242,12 @@ export class ServiceController {
         service.description = description.trim();
       }
 
-      if (customOptions) {
+      if (customOptions !== undefined && customOptions !== '') {
         const parsedCustomOptions =
           typeof customOptions === 'string' ? JSON.parse(customOptions) : customOptions;
-        service.customOptions = parsedCustomOptions;
+        if (Array.isArray(parsedCustomOptions)) {
+          service.customOptions = parsedCustomOptions as any;
+        }
       }
 
       if (isActive !== undefined) {

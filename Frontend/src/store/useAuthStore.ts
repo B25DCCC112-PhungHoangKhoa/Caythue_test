@@ -5,13 +5,15 @@ import type { IUser, LoginPayload, RegisterPayload, AuthResponse } from '../type
 
 interface AuthState {
   user: IUser | null;
-  token: string | null;
+  token: string | null; // Access Token
+  refreshToken: string | null; // Refresh Token
   isAuthenticated: boolean;
   isLoading: boolean;
+  setTokens: (accessToken: string, refreshToken: string) => void;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
   fetchMe: () => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -19,16 +21,29 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       user: null,
       token: null,
+      refreshToken: null,
       isAuthenticated: false,
       isLoading: false,
+
+      setTokens: (accessToken: string, refreshToken: string) => {
+        set({
+          token: accessToken,
+          refreshToken,
+          isAuthenticated: true,
+        });
+      },
 
       login: async (payload: LoginPayload) => {
         set({ isLoading: true });
         try {
           const res = await axiosClient.post<AuthResponse>('/auth/login', payload);
-          const { token, user } = res.data;
+          const { user } = res.data;
+          const accessToken = res.data.accessToken || res.data.token;
+          const refreshToken = res.data.refreshToken || null;
+
           set({
-            token,
+            token: accessToken,
+            refreshToken,
             user: {
               _id: user.id || user._id,
               name: user.name,
@@ -49,9 +64,13 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const res = await axiosClient.post<AuthResponse>('/auth/register', payload);
-          const { token, user } = res.data;
+          const { user } = res.data;
+          const accessToken = res.data.accessToken || res.data.token;
+          const refreshToken = res.data.refreshToken || null;
+
           set({
-            token,
+            token: accessToken,
+            refreshToken,
             user: {
               _id: user.id || user._id,
               name: user.name,
@@ -80,27 +99,37 @@ export const useAuthStore = create<AuthState>()(
             });
           }
         } catch {
-          get().logout();
+          await get().logout();
         }
       },
 
-      logout: () => {
-        set({
-          user: null,
-          token: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
+      logout: async () => {
+        const { refreshToken } = get();
+        try {
+          if (refreshToken) {
+            await axiosClient.post('/auth/logout', { refreshToken });
+          }
+        } catch {
+          // Ignore network errors on logout
+        } finally {
+          set({
+            user: null,
+            token: null,
+            refreshToken: null,
+            isAuthenticated: false,
+            isLoading: false,
+          });
+        }
       },
     }),
     {
       name: 'auth-storage',
       partialize: (state) => ({
         token: state.token,
+        refreshToken: state.refreshToken,
         user: state.user,
         isAuthenticated: state.isAuthenticated,
       }),
     }
   )
 );
-

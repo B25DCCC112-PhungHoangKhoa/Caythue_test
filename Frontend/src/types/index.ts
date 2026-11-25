@@ -146,9 +146,19 @@ export interface ApiResponse<T = unknown> {
 
 export interface AuthResponse {
   success: boolean;
-  message: string;
+  message?: string;
   token: string;
+  accessToken?: string;
+  refreshToken?: string;
   user: IUser;
+}
+
+export interface RefreshTokenResponse {
+  success: boolean;
+  accessToken: string;
+  refreshToken: string;
+  token?: string;
+  message?: string;
 }
 
 export interface RegisterPayload {
