@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Flame,
@@ -56,7 +56,6 @@ export const HomePage: React.FC = () => {
   const [games, setGames] = useState<IGame[]>([]);
   // selectedGameId = '' means ALL GAMES are selected (no game clicked)
   const [selectedGameId, setSelectedGameId] = useState<string>('');
-  const [services, setServices] = useState<IService[]>([]);
   const [allServices, setAllServices] = useState<IService[]>([]);
   const [reviews, setReviews] = useState<IReview[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -125,7 +124,6 @@ export const HomePage: React.FC = () => {
 
         if (servicesRes.data.success && servicesRes.data.services) {
           setAllServices(servicesRes.data.services);
-          setServices(servicesRes.data.services);
         }
 
         if (reviewsRes.data.success) {
@@ -141,17 +139,18 @@ export const HomePage: React.FC = () => {
     fetchInitialData();
   }, []);
 
-  // 2. Filter services instantly from in-memory allServices cache (zero flashing, instant response)
-  useEffect(() => {
+  const services = useMemo(() => {
     if (!selectedGameId) {
-      setServices(allServices);
-    } else {
-      const filtered = allServices.filter((s) => {
-        const gId = typeof s.gameId === 'object' && s.gameId ? s.gameId._id : s.gameId;
-        return gId === selectedGameId;
-      });
-      setServices(filtered);
+      return allServices;
     }
+
+    return allServices.filter((service) => {
+      const gameId =
+        typeof service.gameId === 'object' && service.gameId
+          ? service.gameId._id
+          : service.gameId;
+      return gameId === selectedGameId;
+    });
   }, [selectedGameId, allServices]);
 
   const activeGame = games.find((g) => g._id === selectedGameId);
@@ -356,174 +355,151 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ======================================================== */}
-      {/* 3. SERVICES LIST (Pure Clean Layout - Image 2)           */}
-      {/* ======================================================== */}
-      <section id="services-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pt-2">
-        {/* Section Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500">
-            <Link to="/" className="hover:text-orange-600 transition-colors">
-              Trang chủ
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-slate-900 font-bold">
-              {activeGame ? `Cày thuê ${activeGame.name}` : 'Tất cả dịch vụ cày rank'}
-            </span>
-            <span className="ml-2 text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
-              {services.length} sản phẩm
-            </span>
+      <section
+        id="services-section"
+        className="mx-auto max-w-7xl scroll-mt-32 space-y-7 px-4 pt-2 sm:px-6 lg:px-8"
+      >
+        <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700 ring-1 ring-inset ring-orange-200">
+              <Flame className="h-3.5 w-3.5" />
+              Dịch vụ của chúng tôi
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+                {activeGame ? `Dịch vụ ${activeGame.name}` : 'Chọn dịch vụ phù hợp với bạn'}
+              </h2>
+              <p className="max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+                Khám phá các gói dịch vụ theo từng tựa game, xem chi tiết và nhận báo giá trước khi đặt.
+              </p>
+            </div>
           </div>
 
-          {activeGame && (
-            <button
-              onClick={() => handleSelectGame('')}
-              className="text-xs font-semibold text-slate-500 hover:text-orange-600 underline"
-            >
-              Xem tất cả dịch vụ
-            </button>
-          )}
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">
+              {services.length} dịch vụ
+            </span>
+            {activeGame && (
+              <button
+                onClick={() => handleSelectGame('')}
+                className="text-sm font-semibold text-orange-700 transition-colors hover:text-orange-800"
+              >
+                Xem tất cả
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Services List Content with Smooth View Transition */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-6">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div key={i} className="flex items-center gap-3 p-3 animate-pulse motion-reduce:animate-none">
-                <div className="w-16 h-16 bg-slate-200 rounded-xl shrink-0" />
-                <div className="space-y-2 flex-1">
-                  <div className="h-3 w-16 bg-slate-200 rounded" />
-                  <div className="h-4 w-32 bg-slate-200 rounded" />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div
+                key={i}
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-white animate-pulse motion-reduce:animate-none"
+              >
+                <div className="aspect-[16/10] bg-slate-100" />
+                <div className="space-y-3 p-5">
+                  <div className="h-3 w-24 rounded bg-slate-100" />
+                  <div className="h-5 w-3/4 rounded bg-slate-100" />
+                  <div className="h-4 w-full rounded bg-slate-100" />
+                  <div className="h-10 rounded-xl bg-slate-100" />
                 </div>
               </div>
             ))}
           </div>
         ) : services.length === 0 ? (
-          <div className="text-center py-16 bg-white border border-slate-200 rounded-2xl text-slate-500 text-sm">
-            Hiện chưa có gói dịch vụ nào cho mục này. Vui lòng chọn tựa game khác trên thanh menu.
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+              <LayoutGrid className="h-5 w-5" />
+            </div>
+            <h3 className="text-base font-bold text-slate-900">Chưa có dịch vụ trong mục này</h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+              Vui lòng chọn một tựa game khác để xem các gói dịch vụ hiện có.
+            </p>
           </div>
         ) : (
           <div
             key={selectedGameId || 'all'}
-            className="animate-smooth-fade"
+            className="grid animate-smooth-fade grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
             style={{ viewTransitionName: 'services-content' }}
           >
-            {selectedGameId === '' ? (
-              /* ======================================================== */
-              /* CASE A: ALL GAMES VIEW - Clean 6-Game Grid               */
-              /* ======================================================== */
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
-                {games.map((g) => {
-                  const gameServices = allServices.filter((s) => {
-                    const sGameId = typeof s.gameId === 'object' && s.gameId ? s.gameId._id : s.gameId;
-                    return sGameId === g._id;
-                  });
+            {services.map((svc) => {
+              const gameObj = getGameForService(svc) || activeGame;
+              const servicePath = `/games/${gameObj?.slug || 'dtcl'}?service=${svc._id}`;
+              const activeOptions = svc.customOptions?.filter((option) => option.isActive) ?? [];
 
-                  if (gameServices.length === 0) return null;
-                  const mainSvc = gameServices[0];
-
-                  return (
-                    <div
-                      key={g._id}
-                      onClick={() => handleNavigateWithTransition(`/games/${g.slug}?service=${mainSvc._id}`)}
-                      className="group relative flex flex-col justify-between p-6 rounded-2xl bg-white border border-slate-200 hover:border-orange-500 hover:bg-slate-50/60 transition-colors cursor-pointer space-y-4"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                          {g.thumbnail && (
-                            <img
-                              src={g.thumbnail}
-                              alt={g.name}
-                              className="w-7 h-7 object-contain"
-                            />
-                          )}
-                          <div>
-                            <p className="text-xs font-semibold text-slate-500">{g.name}</p>
-                            <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
-                              {mainSvc.name}
-                            </h3>
-                          </div>
-                        </div>
+              return (
+                <Link
+                  key={svc._id}
+                  to={servicePath}
+                  onClick={(event) => {
+                    if (
+                      event.button !== 0 ||
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.altKey
+                    ) {
+                      return;
+                    }
+                    event.preventDefault();
+                    handleNavigateWithTransition(servicePath);
+                  }}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg hover:shadow-slate-900/5 focus-visible:outline-2 focus-visible:outline-orange-500 motion-reduce:transform-none"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-slate-100 via-orange-50 to-amber-100">
+                    {svc.thumbnail ? (
+                      <img
+                        src={svc.thumbnail}
+                        alt={svc.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-orange-400">
+                        <Trophy className="h-14 w-14" strokeWidth={1.25} />
                       </div>
-
-                      <div className="flex items-center justify-center py-2 h-36">
-                        <img
-                          src={mainSvc.thumbnail}
-                          alt={mainSvc.name}
-                          className="max-h-full max-w-full object-contain filter drop-shadow-xs"
-                        />
-                      </div>
-
-                      <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                        {mainSvc.description}
-                      </p>
-
-                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-700">Cày rank theo bậc</span>
-                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 group-hover:text-orange-700">
-                          <span>Tính giá & Đặt cày</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              /* ======================================================== */
-              /* CASE B: FILTERED BY SINGLE GAME                         */
-              /* ======================================================== */
-              <div className="max-w-xl mx-auto py-4">
-                {services.map((svc) => {
-                  const gameObj = getGameForService(svc) || activeGame;
-                  return (
-                    <div
-                      key={svc._id}
-                      onClick={() => handleNavigateWithTransition(`/games/${gameObj?.slug || 'dtcl'}?service=${svc._id}`)}
-                      className="group relative flex flex-col justify-between p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 hover:border-orange-500 hover:bg-slate-50/60 transition-colors cursor-pointer space-y-5"
-                    >
-                      <div className="flex items-center gap-3">
-                        {gameObj?.thumbnail && (
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
+                    {gameObj && (
+                      <div className="absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-white/25 bg-slate-950/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+                        {gameObj.thumbnail && (
                           <img
                             src={gameObj.thumbnail}
-                            alt={gameObj.name}
-                            className="w-8 h-8 object-contain"
+                            alt=""
+                            className="h-5 w-5 shrink-0 object-contain"
                           />
                         )}
-                        <div>
-                          <p className="text-xs font-semibold text-slate-500">{gameObj?.name}</p>
-                          <h3 className="text-lg font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
-                            {svc.name}
-                          </h3>
-                        </div>
+                        <span className="truncate">{gameObj.name}</span>
                       </div>
+                    )}
+                    <span className="absolute right-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-700 shadow-sm backdrop-blur">
+                      {activeOptions.length > 0
+                        ? `${activeOptions.length} tùy chọn`
+                        : 'Gói dịch vụ'}
+                    </span>
+                  </div>
 
-                      <div className="flex items-center justify-center py-4 h-48">
-                        <img
-                          src={svc.thumbnail}
-                          alt={svc.name}
-                          className="max-h-full max-w-full object-contain filter drop-shadow-xs"
-                        />
-                      </div>
-
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-center max-w-md mx-auto">
-                        {svc.description}
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="flex-1 space-y-2">
+                      <h3 className="text-lg font-bold leading-snug text-slate-950 transition-colors group-hover:text-orange-700">
+                        {svc.name}
+                      </h3>
+                      <p className="line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">
+                        {svc.description || 'Xem thông tin chi tiết và lựa chọn gói phù hợp với mục tiêu của bạn.'}
                       </p>
-
-                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                          Bảo mật VPN 100%
-                        </span>
-                        <div className="inline-flex items-center gap-2 text-sm font-bold text-orange-600 group-hover:text-orange-700">
-                          <span>Bắt đầu tính giá ngay</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </div>
-                      </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
+
+                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                      <span className="text-xs font-medium text-slate-500">Xem chi tiết & báo giá</span>
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-orange-50 text-orange-700 transition-all group-hover:bg-orange-600 group-hover:text-white">
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

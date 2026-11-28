@@ -58,3 +58,107 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+:root {
+  color-scheme: dark;
+  --color-paper: #081322;
+  --color-paper-2: #0c192a;
+  --color-paper-3: #14243a;
+  --color-ink: #edf5ff;
+  --color-ink-2: #c1d0e3;
+  --color-muted: #8297b2;
+  --color-rule: #203650;
+  --color-accent: #38bdf8;
+  --color-accent-ink: #061423;
+  --color-focus: #38bdf8;
+}
+
+body {
+  background-color: #081322;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(14, 116, 190, 0.16), transparent 34rem),
+    radial-gradient(ellipse at 88% 18%, rgba(14, 165, 233, 0.08), transparent 30rem);
+  color: #edf5ff;
+  color-scheme: dark;
+}
+
+[class~="bg-white"],
+[class~="bg-white/95"],
+[class~="bg-white/90"] {
+  background-color: #0e1c2f;
+}
+
+[class~="bg-slate-50"] { background-color: #0a1727; }
+[class~="bg-slate-100"] { background-color: #122239; }
+[class~="bg-slate-200"] { background-color: #1b2e46; }
+[class~="bg-slate-800"] { background-color: #102139; }
+[class~="bg-slate-900"] { background-color: #081322; }
+[class~="bg-slate-950"] { background-color: #050c16; }
+
+[class~="hover:bg-white"]:hover { background-color: #14243a; }
+[class~="hover:bg-slate-50"]:hover { background-color: #122239; }
+[class~="hover:bg-slate-100"]:hover { background-color: #1b2e46; }
+[class~="hover:bg-slate-200"]:hover,
+[class~="hover:bg-slate-200/80"]:hover { background-color: #263d58; }
+[class~="hover:bg-slate-800"]:hover { background-color: #1a304a; }
+
+[class~="text-slate-900"] { color: #edf5ff; }
+[class~="text-slate-950"] { color: #f5f9ff; }
+[class~="text-slate-800"] { color: #dce8f7; }
+[class~="text-slate-700"] { color: #c1d0e3; }
+[class~="text-slate-600"] { color: #a4b7ce; }
+[class~="text-slate-500"] { color: #8ca2bd; }
+[class~="text-slate-400"] { color: #7188a5; }
+[class~="text-slate-300"] { color: #57708e; }
+
+[class~="hover:text-slate-900"]:hover { color: #edf5ff; }
+[class~="hover:text-slate-800"]:hover { color: #dce8f7; }
+
+[class~="border-slate-50"] { border-color: #16283f; }
+[class~="border-slate-100"] { border-color: #1a2d45; }
+[class~="border-slate-200"],
+[class~="border-slate-200/90"] { border-color: #203650; }
+[class~="border-slate-300"] { border-color: #2b4562; }
+[class~="hover:border-slate-300"]:hover { border-color: #456687; }
+
+[class~="bg-orange-50"] { background-color: #0d2a41; }
+[class~="bg-orange-100"] { background-color: #123954; }
+[class~="bg-orange-500"],
+[class~="bg-orange-600"] { background-color: #087db8; }
+[class~="bg-orange-700"] { background-color: #086493; }
+[class~="hover:bg-orange-500"]:hover { background-color: #0a9bdc; }
+[class~="hover:bg-orange-600"]:hover { background-color: #087db8; }
+[class~="active:bg-orange-700"]:active { background-color: #075a85; }
+
+[class~="text-orange-400"] { color: #7dd3fc; }
+[class~="text-orange-500"],
+[class~="text-orange-600"] { color: #38bdf8; }
+[class~="text-orange-700"] { color: #7dd3fc; }
+[class~="hover:text-orange-600"]:hover,
+[class~="hover:text-orange-700"]:hover { color: #7dd3fc; }
+[class~="border-orange-200"],
+[class~="border-orange-300"],
+[class~="border-orange-400"],
+[class~="border-orange-500"] { border-color: #17618a; }
+[class~="hover:border-orange-500"]:hover { border-color: #38bdf8; }
+[class~="ring-orange-500"] { --tw-ring-color: #38bdf8; }
+[class~="focus:border-orange-500"]:focus { border-color: #38bdf8; }
+[class~="focus-visible:outline-orange-500"]:focus-visible { outline-color: #38bdf8; }
+
+[class~="from-orange-500"] {
+  --tw-gradient-from: #38bdf8 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(56 189 248 / 0) var(--tw-gradient-to-position);
+}
+[class~="to-orange-500"] { --tw-gradient-to: #0b5da7 var(--tw-gradient-to-position); }
+[class~="to-amber-500"] { --tw-gradient-to: #0b5da7 var(--tw-gradient-to-position); }
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #7188a5;
+}

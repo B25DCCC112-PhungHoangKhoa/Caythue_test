@@ -86,6 +86,9 @@ export const MainLayout: React.FC = () => {
               <ClipboardList className="w-4 h-4 text-slate-400" />
               Tra cứu đơn hàng
             </Link>
+            <a href="https://zalo.me/0793168700" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-slate-700 hover:text-orange-600 transition-colors">
+              Hỗ trợ & liên hệ
+            </a>
 
             {user?.role === 'admin' && (
               <Link
@@ -293,6 +296,18 @@ export const MainLayout: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      <a
+        href="https://zalo.me/0933354673"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Nhắn tin qua Zalo"
+        title="Nhắn tin qua Zalo"
+        className="fixed bottom-5 right-5 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-[#0068ff] text-white shadow-[0_8px_28px_rgba(0,104,255,0.42)] ring-4 ring-white/80 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 sm:bottom-7 sm:right-7"
+      >
+        <img src="/zalo.webp" alt="" className="h-full w-full rounded-full object-cover" />
+        <span className="sr-only">Zalo</span>
+      </a>
     </div>
   );
 };

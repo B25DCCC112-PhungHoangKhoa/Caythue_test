@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Loader2,
   MessageSquare,
-  Gift,
   HelpCircle,
   LayoutGrid,
   Flame,
@@ -403,19 +402,20 @@ export const GameDetailPage: React.FC = () => {
       {/* 3. Main Product Details */}
       <div
         key={selectedService?._id || game._id}
-        className="animate-smooth-fade grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-sm relative"
+        className="animate-smooth-fade grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 lg:p-10 shadow-sm relative"
       >
-        {/* Left Column: Clean rank crest */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center space-y-4 pt-4">
-          <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center p-4">
+        <div className="lg:col-span-5 flex h-full flex-col items-center justify-between gap-6">
+          <div className="relative flex min-h-[300px] w-full flex-1 items-center justify-center overflow-hidden rounded-2xl border border-sky-400/20 bg-[radial-gradient(ellipse_at_50%_42%,rgba(56,189,248,0.2),rgba(15,32,55,0.35)_48%,rgba(7,18,34,0.95)_100%)] sm:min-h-[380px] lg:min-h-[540px]">
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(125,211,252,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(125,211,252,0.045)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" />
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-400/20 blur-3xl sm:h-72 sm:w-72" />
             <img
               src={selectedService?.thumbnail || game.thumbnail}
               alt={selectedService?.name || game.name}
-              className="max-h-full max-w-full object-contain filter drop-shadow-xs"
+              className="relative z-10 h-full max-h-[620px] w-full object-contain p-5 drop-shadow-[0_20px_40px_rgba(56,189,248,0.3)] transition-transform duration-500 hover:scale-110 motion-reduce:transform-none sm:p-8"
             />
           </div>
 
-          <div className="text-center space-y-1">
+          <div className="space-y-2 text-center">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
               <ShieldCheck className="w-3.5 h-3.5" />
               Cam kết hoàn thành 100% đúng hạn
@@ -434,13 +434,8 @@ export const GameDetailPage: React.FC = () => {
             <p className="text-xs text-slate-500 mt-1">Dịch vụ cho {game.name}</p>
           </div>
 
-          {/* Cashback notice & reviews row */}
+          {/* Reviews and support */}
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg">
-              <Gift className="w-3.5 h-3.5 text-amber-600" />
-              <span>Nhận 3.00% hoàn tiền tích lũy cho đơn hàng này</span>
-            </div>
-
             <div className="flex items-center gap-3 text-xs text-slate-500">
               <div className="flex items-center text-amber-400">
                 {[1, 2, 3, 4, 5].map((s) => (
