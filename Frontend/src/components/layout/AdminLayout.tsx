@@ -6,6 +6,7 @@ import {
   Trophy,
   Layers,
   ShoppingBag,
+  MessageSquareText,
   ArrowLeft,
   LogOut,
   ShieldCheck,
@@ -28,6 +29,7 @@ export const AdminLayout: React.FC = () => {
     { label: 'Phân Bậc Rank', path: '/admin/rank-tiers', icon: Trophy },
     { label: 'Gói Dịch Vụ', path: '/admin/services', icon: Layers },
     { label: 'Quản Lý Đơn Hàng', path: '/admin/orders', icon: ShoppingBag },
+    { label: 'Quản Lý Bình Luận', path: '/admin/reviews', icon: MessageSquareText },
   ];
 
   const handleLogout = () => {
@@ -47,9 +49,9 @@ export const AdminLayout: React.FC = () => {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <span className="font-bold text-sm text-white">Admin portal</span>
+            <span className="font-bold text-sm text-white">Admin panel</span>
             <span className="text-[10px] block text-emerald-400 font-semibold">
-              Esports boosting
+              Cày thuê pro
             </span>
           </div>
         </div>
@@ -119,7 +121,7 @@ export const AdminLayout: React.FC = () => {
             <div className="h-16 px-6 flex items-center justify-between border-b border-gaming-border">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                <span className="font-bold text-sm text-white">ADMIN PORTAL</span>
+                <span className="font-bold text-sm text-white">ADMIN PANEL</span>
               </div>
               <button
                 onClick={() => setSidebarOpen(false)}

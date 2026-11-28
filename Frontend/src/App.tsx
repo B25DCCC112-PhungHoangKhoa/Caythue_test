@@ -25,6 +25,7 @@ import ManageGames from './pages/admin/ManageGames';
 import ManageRankTiers from './pages/admin/ManageRankTiers';
 import ManageServices from './pages/admin/ManageServices';
 import ManageOrders from './pages/admin/ManageOrders';
+import ManageReviews from './pages/admin/ManageReviews';
 
 export const App: React.FC = () => {
   const { fetchMe, token } = useAuthStore();
@@ -66,6 +67,7 @@ export const App: React.FC = () => {
           <Route path="rank-tiers" element={<ManageRankTiers />} />
           <Route path="services" element={<ManageServices />} />
           <Route path="orders" element={<ManageOrders />} />
+          <Route path="reviews" element={<ManageReviews />} />
         </Route>
       </Route>
 
