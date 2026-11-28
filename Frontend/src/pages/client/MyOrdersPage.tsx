@@ -162,9 +162,11 @@ export const MyOrdersPage: React.FC = () => {
           {error}
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="text-center py-16 bg-white border border-slate-200 rounded-3xl p-8 space-y-4 shadow-sm">
+        <div className="flex flex-col items-center text-center py-16 bg-white border border-slate-200 rounded-3xl p-8 space-y-4 shadow-sm">
           <Gamepad2 className="w-12 h-12 text-slate-400 mx-auto" />
-          <h3 className="text-base font-bold text-slate-900">Chưa Có Đơn Hàng Nào</h3>
+          <h3 className="w-full text-center text-base font-bold text-slate-900">
+            Chưa Có Đơn Hàng Nào
+          </h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             Bạn chưa có đơn cày rank nào trong mục này. Hãy chọn tựa game yêu thích để khởi tạo đơn ngay!
           </p>
