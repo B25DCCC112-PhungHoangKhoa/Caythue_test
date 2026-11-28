@@ -290,7 +290,7 @@ export const MainLayout: React.FC = () => {
       </footer>
 
       <a
-        href="https://zalo.me/0933354673"
+        href="https://zalo.me/0793168700"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Nhắn tin qua Zalo"
