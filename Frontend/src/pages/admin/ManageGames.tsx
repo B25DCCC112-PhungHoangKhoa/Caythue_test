@@ -18,6 +18,7 @@ export const ManageGames: React.FC = () => {
   const [games, setGames] = useState<IGame[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshToken, setRefreshToken] = useState(0);
 
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
@@ -32,24 +33,25 @@ export const ManageGames: React.FC = () => {
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [isActive, setIsActive] = useState(true);
 
-  const fetchGames = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await axiosClient.get<{ success: boolean; games: IGame[] }>('/games?all=true');
-      if (res.data.success) {
-        setGames(res.data.games);
-      }
-    } catch {
-      setError('Không thể tải danh sách games');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchGames();
-  }, []);
+    const controller = new AbortController();
+    const loadGames = async () => {
+      try {
+        const res = await axiosClient.get<{ success: boolean; games: IGame[] }>('/games?all=true', {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (res.data.success) setGames(res.data.games);
+        setError(null);
+      } catch {
+        if (!controller.signal.aborted) setError('Không thể tải danh sách games');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void loadGames();
+    return () => controller.abort();
+  }, [refreshToken]);
 
   const openCreateModal = () => {
     setEditingGame(null);
@@ -104,7 +106,8 @@ export const ManageGames: React.FC = () => {
       }
 
       setModalOpen(false);
-      fetchGames();
+      setLoading(true);
+      setRefreshToken((token) => token + 1);
     } catch (err: unknown) {
       alert(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -124,7 +127,8 @@ export const ManageGames: React.FC = () => {
 
     try {
       await axiosClient.delete(`/admin/games/${gameId}${permanent ? '?permanent=true' : ''}`);
-      fetchGames();
+      setLoading(true);
+      setRefreshToken((token) => token + 1);
     } catch {
       alert('Không thể thực hiện xóa game!');
     }
@@ -368,4 +372,3 @@ export const ManageGames: React.FC = () => {
 };
 
 export default ManageGames;
-

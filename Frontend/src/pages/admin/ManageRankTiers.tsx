@@ -16,8 +16,9 @@ export const ManageRankTiers: React.FC = () => {
   const [games, setGames] = useState<IGame[]>([]);
   const [selectedGameId, setSelectedGameId] = useState<string>('');
   const [rankTiers, setRankTiers] = useState<IRankTier[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshToken, setRefreshToken] = useState(0);
 
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
@@ -31,44 +32,61 @@ export const ManageRankTiers: React.FC = () => {
 
   // 1. Fetch Games list
   useEffect(() => {
+    const controller = new AbortController();
     const fetchGames = async () => {
       try {
-        const res = await axiosClient.get<{ success: boolean; games: IGame[] }>('/games?all=true');
-        if (res.data.success && res.data.games.length > 0) {
+        const res = await axiosClient.get<{ success: boolean; games: IGame[] }>('/games?all=true', {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (res.data.success) {
           setGames(res.data.games);
-          setSelectedGameId(res.data.games[0]._id);
+          if (res.data.games.length > 0) {
+            setSelectedGameId(res.data.games[0]._id);
+          } else {
+            setLoading(false);
+          }
+        } else {
+          setLoading(false);
         }
       } catch {
-        setError('Không thể tải danh sách game.');
+        if (!controller.signal.aborted) {
+          setError('Không thể tải danh sách game.');
+          setLoading(false);
+        }
       }
     };
-    fetchGames();
+    void fetchGames();
+    return () => controller.abort();
   }, []);
 
   // 2. Fetch Rank Tiers when game selection changes
-  const fetchRankTiers = async (gameId: string) => {
-    if (!gameId) return;
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await axiosClient.get<{ success: boolean; rankTiers: IRankTier[] }>(
-        `/rank-tiers?gameId=${gameId}`
-      );
-      if (res.data.success) {
-        setRankTiers(res.data.rankTiers);
-      }
-    } catch {
-      setError('Lỗi khi tải danh sách bậc rank.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (selectedGameId) {
-      fetchRankTiers(selectedGameId);
-    }
-  }, [selectedGameId]);
+    if (!selectedGameId) return;
+    const controller = new AbortController();
+    const loadRankTiers = async () => {
+      try {
+        const res = await axiosClient.get<{ success: boolean; rankTiers: IRankTier[] }>(
+          `/rank-tiers?gameId=${selectedGameId}`,
+          { signal: controller.signal }
+        );
+        if (controller.signal.aborted) return;
+        if (res.data.success) setRankTiers(res.data.rankTiers);
+        setError(null);
+      } catch {
+        if (!controller.signal.aborted) setError('Lỗi khi tải danh sách bậc rank.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void loadRankTiers();
+    return () => controller.abort();
+  }, [refreshToken, selectedGameId]);
+
+  const refreshRankTiers = () => {
+    setLoading(true);
+    setRefreshToken((token) => token + 1);
+  };
 
   const openCreateModal = () => {
     setEditingTier(null);
@@ -109,7 +127,7 @@ export const ManageRankTiers: React.FC = () => {
       }
 
       setModalOpen(false);
-      fetchRankTiers(selectedGameId);
+      refreshRankTiers();
     } catch (err: unknown) {
       alert(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -124,7 +142,7 @@ export const ManageRankTiers: React.FC = () => {
     if (!window.confirm('Bạn có chắc chắn muốn xóa bậc rank này?')) return;
     try {
       await axiosClient.delete(`/admin/rank-tiers/${tierId}`);
-      fetchRankTiers(selectedGameId);
+      refreshRankTiers();
     } catch {
       alert('Không thể xóa bậc rank này!');
     }
@@ -162,7 +180,10 @@ export const ManageRankTiers: React.FC = () => {
         </label>
         <select
           value={selectedGameId}
-          onChange={(e) => setSelectedGameId(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setSelectedGameId(e.target.value);
+          }}
           className="bg-gaming-dark border border-gaming-border rounded-xl px-3.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-cyan-500 sm:max-w-xs"
         >
           {games.map((g) => (
@@ -326,4 +347,3 @@ export const ManageRankTiers: React.FC = () => {
 };
 
 export default ManageRankTiers;
-

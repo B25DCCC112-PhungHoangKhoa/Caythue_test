@@ -24,6 +24,8 @@ export const OrderDetailPage: React.FC = () => {
   const [order, setOrder] = useState<IOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [loadedOrderId, setLoadedOrderId] = useState<string | undefined>();
+  const [refreshToken, setRefreshToken] = useState(0);
 
   // Show/Hide Game Password
   const [showPassword, setShowPassword] = useState(false);
@@ -49,32 +51,40 @@ export const OrderDetailPage: React.FC = () => {
   const [reviewErrorMsg, setReviewErrorMsg] = useState<string | null>(null);
   const [hasReviewed, setHasReviewed] = useState(false);
 
-  const fetchOrderDetail = async () => {
+  useEffect(() => {
     if (!id) return;
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await axiosClient.get<{ success: boolean; order: IOrder }>(`/orders/${id}`);
-      if (res.data.success && res.data.order) {
-        setOrder(res.data.order);
-        if (res.data.order.refundInfo?.accountNumber) {
-          setRefundForm({
-            bankName: res.data.order.refundInfo.bankName || '',
-            accountNumber: res.data.order.refundInfo.accountNumber || '',
-            accountHolder: res.data.order.refundInfo.accountHolder || '',
-          });
+    const controller = new AbortController();
+    const loadOrderDetail = async () => {
+      try {
+        const res = await axiosClient.get<{ success: boolean; order: IOrder }>(`/orders/${id}`, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (res.data.success && res.data.order) {
+          setOrder(res.data.order);
+          if (res.data.order.refundInfo?.accountNumber) {
+            setRefundForm({
+              bankName: res.data.order.refundInfo.bankName || '',
+              accountNumber: res.data.order.refundInfo.accountNumber || '',
+              accountHolder: res.data.order.refundInfo.accountHolder || '',
+            });
+          }
+        }
+        setError(null);
+      } catch {
+        if (!controller.signal.aborted) {
+          setError('Không tìm thấy thông tin đơn hàng này hoặc bạn không có quyền xem.');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadedOrderId(id);
+          setLoading(false);
         }
       }
-    } catch {
-      setError('Không tìm thấy thông tin đơn hàng này hoặc bạn không có quyền xem.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchOrderDetail();
-  }, [id]);
+    };
+    void loadOrderDetail();
+    return () => controller.abort();
+  }, [id, refreshToken]);
 
   // Handle Client Submitting Refund Bank Account Info
   const handleRefundSubmit = async (e: React.FormEvent) => {
@@ -145,7 +155,7 @@ export const OrderDetailPage: React.FC = () => {
     }
   };
 
-  if (loading) {
+  if (loading || loadedOrderId !== id) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
         <div className="inline-block w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin motion-reduce:animate-none mb-3" />
@@ -602,7 +612,7 @@ export const OrderDetailPage: React.FC = () => {
           orderId={order._id}
           onComplete={() => {
             setQrModalOpen(false);
-            fetchOrderDetail();
+            setRefreshToken((token) => token + 1);
           }}
         />
       )}

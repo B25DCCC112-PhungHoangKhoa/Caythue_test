@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Star,
@@ -28,6 +28,7 @@ import type {
 export const GameDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
+  const queryServiceId = searchParams.get('service');
   const navigate = useNavigate();
 
   const [allGames, setAllGames] = useState<IGame[]>([]);
@@ -37,6 +38,7 @@ export const GameDetailPage: React.FC = () => {
   const [reviews, setReviews] = useState<IReview[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const hasLoadedGame = useRef(false);
 
   // In-game credentials state directly on this page
   const [accountType, setAccountType] = useState('Garena');
@@ -138,33 +140,33 @@ export const GameDetailPage: React.FC = () => {
 
   // Load Game & Services
   useEffect(() => {
+    const controller = new AbortController();
     const fetchGameDetail = async () => {
       if (!slug) return;
       try {
         // Only trigger full page loading if initial mount
-        if (!game) {
-          setLoading(true);
-        }
+        if (!hasLoadedGame.current) setLoading(true);
         setError(null);
 
         const gameRes = await axiosClient.get<{
           success: boolean;
           game: IGame;
           services: IService[];
-        }>(`/games/${slug}`);
+        }>(`/games/${slug}`, { signal: controller.signal });
 
-        if (gameRes.data.success && gameRes.data.game) {
+        if (!controller.signal.aborted && gameRes.data.success && gameRes.data.game) {
           const gameData = gameRes.data.game;
           const svcs = gameRes.data.services || [];
-          const queryServiceId = searchParams.get('service');
           const matchedService = svcs.find((s) => s._id === queryServiceId) || svcs[0];
 
           const tiersRes = await axiosClient.get<{
             success: boolean;
             rankTiers: IRankTier[];
-          }>(`/rank-tiers?gameId=${gameData._id}`);
+          }>(`/rank-tiers?gameId=${gameData._id}`, { signal: controller.signal });
 
           const updateStates = () => {
+            if (controller.signal.aborted) return;
+            hasLoadedGame.current = true;
             setGame(gameData);
             setServices(svcs);
             setSelectedGame(gameData);
@@ -187,14 +189,24 @@ export const GameDetailPage: React.FC = () => {
           }
         }
       } catch {
-        setError('Không tìm thấy thông tin tựa game này.');
+        if (!controller.signal.aborted) {
+          setError('Không tìm thấy thông tin tựa game này.');
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
-    fetchGameDetail();
-  }, [slug]);
+    void fetchGameDetail();
+    return () => controller.abort();
+  }, [
+    queryServiceId,
+    setSelectedGame,
+    setSelectedService,
+    setStartRankTier,
+    setTargetRankTier,
+    slug,
+  ]);
 
   // Load Reviews when selected service changes
   useEffect(() => {

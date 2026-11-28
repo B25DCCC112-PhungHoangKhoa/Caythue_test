@@ -17,25 +17,35 @@ export const MyOrdersPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedStatus, setSelectedStatus] = useState<OrderStatus | 'all'>('all');
-
-  const fetchOrders = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await axiosClient.get<{ success: boolean; orders: IOrder[] }>('/orders/my-orders');
-      if (res.data.success) {
-        setOrders(res.data.orders);
-      }
-    } catch {
-      setError('Không thể tải danh sách đơn hàng. Vui lòng thử lại!');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [refreshToken, setRefreshToken] = useState(0);
 
   useEffect(() => {
-    fetchOrders();
-  }, []);
+    const controller = new AbortController();
+    const loadOrders = async () => {
+      try {
+        const res = await axiosClient.get<{ success: boolean; orders: IOrder[] }>(
+          '/orders/my-orders',
+          { signal: controller.signal }
+        );
+        if (controller.signal.aborted) return;
+        if (res.data.success) setOrders(res.data.orders);
+        setError(null);
+      } catch {
+        if (!controller.signal.aborted) {
+          setError('Không thể tải danh sách đơn hàng. Vui lòng thử lại!');
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void loadOrders();
+    return () => controller.abort();
+  }, [refreshToken]);
+
+  const refreshOrders = () => {
+    setLoading(true);
+    setRefreshToken((token) => token + 1);
+  };
 
   const filteredOrders = selectedStatus === 'all'
     ? orders
@@ -110,7 +120,7 @@ export const MyOrdersPage: React.FC = () => {
         </div>
 
         <button
-          onClick={fetchOrders}
+          onClick={refreshOrders}
           className="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-xs font-bold text-slate-700 shadow-xs transition-colors flex items-center gap-1.5"
         >
           <RefreshCw className="w-3.5 h-3.5" />

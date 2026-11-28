@@ -19,29 +19,37 @@ export const AdminDashboard: React.FC = () => {
   const [games, setGames] = useState<IGame[]>([]);
   const [services, setServices] = useState<IService[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-      const [ordersRes, gamesRes, servicesRes] = await Promise.all([
-        axiosClient.get<{ success: boolean; orders: IOrder[] }>('/admin/orders?limit=100'),
-        axiosClient.get<{ success: boolean; games: IGame[] }>('/games?all=true'),
-        axiosClient.get<{ success: boolean; services: IService[] }>('/services'),
-      ]);
-
-      if (ordersRes.data.success) setOrders(ordersRes.data.orders);
-      if (gamesRes.data.success) setGames(gamesRes.data.games);
-      if (servicesRes.data.success) setServices(servicesRes.data.services);
-    } catch {
-      // Ignore or log error
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [refreshToken, setRefreshToken] = useState(0);
 
   useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    const controller = new AbortController();
+    const loadDashboardData = async () => {
+      try {
+        const [ordersRes, gamesRes, servicesRes] = await Promise.all([
+          axiosClient.get<{ success: boolean; orders: IOrder[] }>('/admin/orders?limit=100', {
+            signal: controller.signal,
+          }),
+          axiosClient.get<{ success: boolean; games: IGame[] }>('/games?all=true', {
+            signal: controller.signal,
+          }),
+          axiosClient.get<{ success: boolean; services: IService[] }>('/services', {
+            signal: controller.signal,
+          }),
+        ]);
+
+        if (controller.signal.aborted) return;
+        if (ordersRes.data.success) setOrders(ordersRes.data.orders);
+        if (gamesRes.data.success) setGames(gamesRes.data.games);
+        if (servicesRes.data.success) setServices(servicesRes.data.services);
+      } catch {
+        // Keep the dashboard's existing data when a refresh fails.
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void loadDashboardData();
+    return () => controller.abort();
+  }, [refreshToken]);
 
   // Compute metrics
   const totalRevenue = orders
@@ -64,7 +72,10 @@ export const AdminDashboard: React.FC = () => {
         </div>
 
         <button
-          onClick={fetchDashboardData}
+          onClick={() => {
+            setLoading(true);
+            setRefreshToken((token) => token + 1);
+          }}
           className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-gaming-card border border-gaming-border hover:border-slate-600 text-xs font-semibold text-slate-300 transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-cyan-500 disabled:opacity-50 flex items-center gap-1.5"
         >
           <RefreshCw className="w-3.5 h-3.5" />
@@ -291,4 +302,3 @@ export const AdminDashboard: React.FC = () => {
 };
 
 export default AdminDashboard;
-

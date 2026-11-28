@@ -19,6 +19,7 @@ export const ManageOrders: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [refreshToken, setRefreshToken] = useState(0);
 
   // Status Update Modal State
   const [statusModalOpen, setStatusModalOpen] = useState(false);
@@ -35,34 +36,40 @@ export const ManageOrders: React.FC = () => {
   const [refundProofUrl, setRefundProofUrl] = useState('');
   const [confirmingRefund, setConfirmingRefund] = useState(false);
 
-  const fetchOrders = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      let url = `/admin/orders?page=${page}&limit=10`;
-      if (statusFilter) url += `&status=${statusFilter}`;
-
-      const res = await axiosClient.get<{
-        success: boolean;
-        orders: IOrder[];
-        totalPages: number;
-        total: number;
-      }>(url);
-
-      if (res.data.success) {
-        setOrders(res.data.orders);
-        setTotalPages(res.data.totalPages || 1);
-      }
-    } catch {
-      setError('Lỗi khi tải danh sách đơn hàng.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchOrders();
-  }, [page, statusFilter]);
+    const controller = new AbortController();
+    const loadOrders = async () => {
+      try {
+        let url = `/admin/orders?page=${page}&limit=10`;
+        if (statusFilter) url += `&status=${statusFilter}`;
+
+        const res = await axiosClient.get<{
+          success: boolean;
+          orders: IOrder[];
+          totalPages: number;
+          total: number;
+        }>(url, { signal: controller.signal });
+
+        if (controller.signal.aborted) return;
+        if (res.data.success) {
+          setOrders(res.data.orders);
+          setTotalPages(res.data.totalPages || 1);
+        }
+        setError(null);
+      } catch {
+        if (!controller.signal.aborted) setError('Lỗi khi tải danh sách đơn hàng.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void loadOrders();
+    return () => controller.abort();
+  }, [page, refreshToken, statusFilter]);
+
+  const refreshOrders = () => {
+    setLoading(true);
+    setRefreshToken((token) => token + 1);
+  };
 
   // Open Status Update Modal
   const openStatusModal = (order: IOrder) => {
@@ -109,7 +116,7 @@ export const ManageOrders: React.FC = () => {
       });
 
       setStatusModalOpen(false);
-      fetchOrders();
+      refreshOrders();
     } catch (err: unknown) {
       alert(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -140,7 +147,7 @@ export const ManageOrders: React.FC = () => {
       });
 
       setRefundModalOpen(false);
-      fetchOrders();
+      refreshOrders();
     } catch (err: unknown) {
       alert(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -170,6 +177,7 @@ export const ManageOrders: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => {
+              setLoading(true);
               setStatusFilter(e.target.value);
               setPage(1);
             }}
@@ -183,7 +191,7 @@ export const ManageOrders: React.FC = () => {
           </select>
 
           <button
-            onClick={fetchOrders}
+            onClick={refreshOrders}
             className="p-2 rounded-xl bg-gaming-card border border-gaming-border text-slate-400 hover:text-white"
             title="Làm mới"
           >
@@ -345,14 +353,20 @@ export const ManageOrders: React.FC = () => {
             </span>
             <div className="flex gap-2">
               <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => {
+                  setLoading(true);
+                  setPage((p) => Math.max(1, p - 1));
+                }}
                 disabled={page === 1}
                 className="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-40"
               >
                 Trước
               </button>
               <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => {
+                  setLoading(true);
+                  setPage((p) => Math.min(totalPages, p + 1));
+                }}
                 disabled={page === totalPages}
                 className="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-40"
               >
@@ -582,4 +596,3 @@ export const ManageOrders: React.FC = () => {
 };
 
 export default ManageOrders;
-

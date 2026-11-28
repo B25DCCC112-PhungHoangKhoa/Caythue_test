@@ -21,6 +21,7 @@ export const ManageServices: React.FC = () => {
   const [games, setGames] = useState<IGame[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshToken, setRefreshToken] = useState(0);
 
   // Service Edit/Create Modal State
   const [modalOpen, setModalOpen] = useState(false);
@@ -50,32 +51,42 @@ export const ManageServices: React.FC = () => {
   const [newOptPlaceholder, setNewOptPlaceholder] = useState('');
   const [newOptDesc, setNewOptDesc] = useState('');
 
-  const fetchServicesAndGames = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const [svcRes, gameRes] = await Promise.all([
-        axiosClient.get<{ success: boolean; services: IService[] }>('/services?all=true'),
-        axiosClient.get<{ success: boolean; games: IGame[] }>('/games?all=true'),
-      ]);
-
-      if (svcRes.data.success) setServices(svcRes.data.services);
-      if (gameRes.data.success) {
-        setGames(gameRes.data.games);
-        if (gameRes.data.games.length > 0 && !gameId) {
-          setGameId(gameRes.data.games[0]._id);
-        }
-      }
-    } catch {
-      setError('Lỗi khi tải danh sách dịch vụ.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchServicesAndGames();
-  }, []);
+    const controller = new AbortController();
+    const loadServicesAndGames = async () => {
+      try {
+        const [svcRes, gameRes] = await Promise.all([
+          axiosClient.get<{ success: boolean; services: IService[] }>('/services?all=true', {
+            signal: controller.signal,
+          }),
+          axiosClient.get<{ success: boolean; games: IGame[] }>('/games?all=true', {
+            signal: controller.signal,
+          }),
+        ]);
+
+        if (controller.signal.aborted) return;
+        if (svcRes.data.success) setServices(svcRes.data.services);
+        if (gameRes.data.success) {
+          setGames(gameRes.data.games);
+          if (gameRes.data.games.length > 0) {
+            setGameId((currentGameId) => currentGameId || gameRes.data.games[0]._id);
+          }
+        }
+        setError(null);
+      } catch {
+        if (!controller.signal.aborted) setError('Lỗi khi tải danh sách dịch vụ.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void loadServicesAndGames();
+    return () => controller.abort();
+  }, [refreshToken]);
+
+  const refreshServicesAndGames = () => {
+    setLoading(true);
+    setRefreshToken((token) => token + 1);
+  };
 
   const openCreateModal = () => {
     setEditingService(null);
@@ -190,7 +201,7 @@ export const ManageServices: React.FC = () => {
 
       if (res.data.success) {
         setOptionsSuccessMsg('Đã lưu cấu hình tùy chọn mở rộng thành công!');
-        fetchServicesAndGames();
+        refreshServicesAndGames();
         setTimeout(() => setOptionsSuccessMsg(null), 3000);
       }
     } catch {
@@ -229,7 +240,7 @@ export const ManageServices: React.FC = () => {
       }
 
       setModalOpen(false);
-      fetchServicesAndGames();
+      refreshServicesAndGames();
     } catch (err: unknown) {
       alert(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -244,7 +255,7 @@ export const ManageServices: React.FC = () => {
     if (!window.confirm('Bạn có chắc chắn muốn xóa gói dịch vụ này?')) return;
     try {
       await axiosClient.delete(`/admin/services/${serviceId}`);
-      fetchServicesAndGames();
+      refreshServicesAndGames();
     } catch {
       alert('Không thể xóa dịch vụ này!');
     }
