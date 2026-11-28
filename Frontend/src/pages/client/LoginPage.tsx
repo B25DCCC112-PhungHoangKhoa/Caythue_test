@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Flame, Lock, Mail, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { Gamepad2, Lock, Mail, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 
 export const LoginPage: React.FC = () => {
@@ -43,7 +43,7 @@ export const LoginPage: React.FC = () => {
         {/* Logo and Heading */}
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center mx-auto mb-3 text-orange-600 shadow-xs">
-            <Flame className="w-6 h-6" />
+            <Gamepad2 className="w-6 h-6" />
           </div>
           <h2 className="text-2xl font-black text-slate-900">Đăng nhập tài khoản</h2>
           <p className="text-xs text-slate-500 mt-1 font-medium">Hệ thống dịch vụ cày rank CAYGAME PRO</p>

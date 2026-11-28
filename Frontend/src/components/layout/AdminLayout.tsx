@@ -14,6 +14,7 @@ import {
   Bell,
 } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
+import ThemeToggle from './ThemeToggle';
 
 export const AdminLayout: React.FC = () => {
   const { user, logout } = useAuthStore();
@@ -37,7 +38,7 @@ export const AdminLayout: React.FC = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <div className="min-h-screen bg-gaming-dark text-slate-100 flex font-sans">
+    <div className="admin-layout min-h-screen bg-gaming-dark text-slate-100 flex font-sans">
       {/* Sidebar Desktop */}
       <aside className="hidden lg:flex flex-col w-64 bg-gaming-card border-r border-gaming-border">
         {/* Brand */}
@@ -77,6 +78,7 @@ export const AdminLayout: React.FC = () => {
 
         {/* Back to Client Site & User Foot */}
         <div className="p-4 border-t border-gaming-border space-y-2">
+          <ThemeToggle className="w-full justify-between" />
           <Link
             to="/"
             className="flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors focus-visible:outline-2 focus-visible:outline-cyan-500"
@@ -181,6 +183,7 @@ export const AdminLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <div className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" />
               Server Online
@@ -201,4 +204,3 @@ export const AdminLayout: React.FC = () => {
 };
 
 export default AdminLayout;
-

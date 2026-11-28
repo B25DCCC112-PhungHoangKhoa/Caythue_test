@@ -7,11 +7,11 @@ import {
   Menu,
   X,
   ClipboardList,
-  Sparkles,
-  Flame,
+  Gamepad2,
   CheckCircle2,
 } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
+import ThemeToggle from './ThemeToggle';
 
 export const MainLayout: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuthStore();
@@ -35,7 +35,7 @@ export const MainLayout: React.FC = () => {
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 p-0.5 shadow-sm">
               <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
-                <Flame className="w-5 h-5 text-orange-500" />
+                <Gamepad2 className="w-5 h-5 text-orange-500" />
               </div>
             </div>
             <div>
@@ -103,6 +103,7 @@ export const MainLayout: React.FC = () => {
 
           {/* Right Action buttons */}
           <div className="hidden md:flex items-center gap-3">
+            <ThemeToggle />
             {isAuthenticated ? (
               <div className="flex items-center gap-2.5">
                 <Link
@@ -178,6 +179,9 @@ export const MainLayout: React.FC = () => {
               </Link>
             )}
             <div className="pt-3 border-t border-slate-200">
+              <ThemeToggle className="w-full justify-between" />
+            </div>
+            <div className="pt-3 border-t border-slate-200">
               {isAuthenticated ? (
                 <div className="flex items-center justify-between px-3 py-2">
                   <span className="text-xs font-semibold text-slate-800">{user?.name}</span>
@@ -225,7 +229,7 @@ export const MainLayout: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Flame className="w-5 h-5 text-orange-500" />
+                <Gamepad2 className="w-5 h-5 text-orange-500" />
                 <span className="font-bold text-base text-slate-900">
                   CayGame Pro
                 </span>
@@ -256,23 +260,11 @@ export const MainLayout: React.FC = () => {
               <h2 className="text-sm font-bold text-slate-900 mb-3">
                 Cam kết dịch vụ
               </h2>
-              <ul className="space-y-2.5 text-xs text-slate-600 font-normal">
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                  <span>Bảo mật tài khoản bằng VPN riêng sạch</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                  <span>Booster trình độ Thách Đấu / Radiant</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                  <span>Tùy chọn đặt lịch cày & chọn tướng</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                  <span>Tra cứu tiến độ đơn hàng thời gian thực</span>
-                </li>
+              <ul className="space-y-2 text-xs font-normal text-slate-500">
+                <li className="hover:text-orange-600 cursor-pointer transition-colors">• Bắt đầu nhanh chóng</li>
+                <li className="hover:text-orange-600 cursor-pointer transition-colors">• Hỗ trợ liên tục</li>
+                <li className="hover:text-orange-600 cursor-pointer transition-colors">• Hoàn tiền 100% khi có sự cố</li>
+                <li className="hover:text-orange-600 cursor-pointer transition-colors">• Bảo mật tài khoản</li>
               </ul>
             </div>
 

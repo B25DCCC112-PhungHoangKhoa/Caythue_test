@@ -405,13 +405,13 @@ export const GameDetailPage: React.FC = () => {
         className="animate-smooth-fade grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 lg:p-10 shadow-sm relative"
       >
         <div className="lg:col-span-5 flex h-full flex-col items-center justify-between gap-6">
-          <div className="relative flex min-h-[300px] w-full flex-1 items-center justify-center overflow-hidden rounded-2xl border border-sky-400/20 bg-[radial-gradient(ellipse_at_50%_42%,rgba(56,189,248,0.2),rgba(15,32,55,0.35)_48%,rgba(7,18,34,0.95)_100%)] sm:min-h-[380px] lg:min-h-[540px]">
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(125,211,252,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(125,211,252,0.045)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" />
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-400/20 blur-3xl sm:h-72 sm:w-72" />
+          <div className="service-art-panel relative flex min-h-[300px] w-full flex-1 items-center justify-center overflow-hidden rounded-2xl border border-lime-300/20 bg-[radial-gradient(ellipse_at_50%_42%,rgba(199,255,0,0.16),rgba(28,34,12,0.38)_48%,rgba(8,10,7,0.96)_100%)] sm:min-h-[380px] lg:min-h-[540px]">
+            <div className="service-art-grid pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(199,255,0,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(199,255,0,0.045)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" />
+            <div className="service-art-glow pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-300/15 blur-3xl sm:h-72 sm:w-72" />
             <img
               src={selectedService?.thumbnail || game.thumbnail}
               alt={selectedService?.name || game.name}
-              className="relative z-10 h-full max-h-[620px] w-full object-contain p-5 drop-shadow-[0_20px_40px_rgba(56,189,248,0.3)] transition-transform duration-500 hover:scale-110 motion-reduce:transform-none sm:p-8"
+              className="relative z-10 h-full max-h-[620px] w-full object-contain p-5 drop-shadow-[0_20px_40px_rgba(199,255,0,0.22)] transition-transform duration-500 hover:scale-110 motion-reduce:transform-none sm:p-8"
             />
           </div>
 

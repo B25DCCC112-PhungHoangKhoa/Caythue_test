@@ -2,6 +2,16 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      try {
+        const theme = localStorage.getItem('caygame-theme');
+        document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.classList.toggle('dark', theme !== 'light');
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.classList.add('dark');
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CAYGAME PRO - Dịch Vụ Cày Rank Esports Uy Tín Hàng Đầu</title>

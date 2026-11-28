@@ -377,8 +377,8 @@ export const ManageServices: React.FC = () => {
       {/* MODAL 1: QUẢN LÝ "TÙY CHỌN MỞ RỘNG" (Matching Image 3)   */}
       {/* ======================================================== */}
       {optionsModalOpen && selectedServiceForOptions && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn motion-reduce:animate-none">
-          <div className="w-full max-w-3xl bg-gaming-card border border-cyan-500/40 rounded-3xl p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn motion-reduce:animate-none">
+          <div className="custom-options-dialog w-full max-w-3xl bg-gaming-card border border-cyan-500/40 rounded-3xl p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-start justify-between pb-3 border-b border-slate-800">
               <div>
