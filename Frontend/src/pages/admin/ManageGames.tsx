@@ -239,7 +239,7 @@ export const ManageGames: React.FC = () => {
 
       {/* Create / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-45 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="w-full max-w-lg bg-gaming-card border border-gaming-border rounded-2xl p-6 shadow-md space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gaming-border">
               <h3 className="text-base font-bold text-white">

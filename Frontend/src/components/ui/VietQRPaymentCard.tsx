@@ -3,10 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import {
   Copy,
   Check,
-  Clock,
   RefreshCw,
   ShieldCheck,
-  AlertCircle,
   ArrowRight,
   X,
 } from 'lucide-react';
@@ -59,9 +57,6 @@ export const VietQRPaymentCard: React.FC<VietQRPaymentCardProps> = ({
       transferMessage
     )}&accountName=${encodeURIComponent(accountHolder)}`;
 
-  // Countdown timer state: 10 minutes (600 seconds)
-  const [timeLeft, setTimeLeft] = useState<number>(600);
-  const [isExpired, setIsExpired] = useState<boolean>(false);
   const [isPaid, setIsPaid] = useState<boolean>(false);
   const [isChecking, setIsChecking] = useState<boolean>(false);
 
@@ -83,7 +78,7 @@ export const VietQRPaymentCard: React.FC<VietQRPaymentCardProps> = ({
   // Polling payment status every 3 seconds
   useEffect(() => {
     const target = orderId || orderCode;
-    if (!target || isPaid || isExpired) return;
+    if (!target || isPaid) return;
 
     let isMounted = true;
     const interval = setInterval(async () => {
@@ -110,40 +105,7 @@ export const VietQRPaymentCard: React.FC<VietQRPaymentCardProps> = ({
       isMounted = false;
       clearInterval(interval);
     };
-  }, [orderId, orderCode, isPaid, isExpired, handleFinish]);
-
-  useEffect(() => {
-    if (timeLeft <= 0) {
-      setIsExpired(true);
-      return;
-    }
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          setIsExpired(true);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeft]);
-
-  const formatTimer = (totalSeconds: number): string => {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    return `${hours.toString().padStart(2, '0')}:${minutes
-      .toString()
-      .padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-  };
-
-  const handleResetTimer = () => {
-    setTimeLeft(600);
-    setIsExpired(false);
-  };
+  }, [orderId, orderCode, isPaid, handleFinish]);
 
   const handleCopy = (text: string, type: 'account' | 'message' | 'amount') => {
     navigator.clipboard.writeText(text);
@@ -161,9 +123,6 @@ export const VietQRPaymentCard: React.FC<VietQRPaymentCardProps> = ({
 
   return (
     <div className="w-full bg-white border border-slate-200 rounded-2xl shadow-lg text-slate-900 overflow-hidden relative">
-      {/* Top Header Bar */}
-      <div className="h-1.5 w-full bg-orange-500" />
-
       {/* Card Header: "Thanh toán bằng chuyển khoản" */}
       <div className="px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative">
         <div>
@@ -177,16 +136,6 @@ export const VietQRPaymentCard: React.FC<VietQRPaymentCardProps> = ({
                 {totalPrice.toLocaleString('vi-VN')}đ
               </strong>
             </span>
-            <div
-              className={`flex items-center gap-1.5 font-mono font-bold text-sm px-2.5 py-1 rounded-lg border ${
-                isExpired
-                  ? 'bg-rose-50 border-rose-200 text-rose-600'
-                  : 'bg-orange-50 border-orange-200 text-orange-600'
-              }`}
-            >
-              <Clock className="w-4 h-4" />
-              <span>{formatTimer(timeLeft)}</span>
-            </div>
           </div>
         </div>
 
@@ -210,19 +159,6 @@ export const VietQRPaymentCard: React.FC<VietQRPaymentCardProps> = ({
               alt={`Mã VietQR ${orderCode}`}
               className="w-full h-auto object-contain rounded-lg"
             />
-            {isExpired && (
-              <div className="absolute inset-0 bg-white/95 rounded-xl flex flex-col items-center justify-center p-4 text-center">
-                <AlertCircle className="w-10 h-10 text-rose-500 mb-2" />
-                <p className="text-xs font-bold text-slate-900 mb-2">Hết thời gian thanh toán</p>
-                <button
-                  onClick={handleResetTimer}
-                  className="px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 active:bg-orange-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 shadow focus-visible:outline-2 focus-visible:outline-orange-500"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Làm mới mã
-                </button>
-              </div>
-            )}
           </div>
           <span className="text-xs text-slate-500 mt-2 flex items-center gap-1 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />

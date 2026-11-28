@@ -30,7 +30,7 @@ export const VietQRModal: React.FC<VietQRModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn motion-reduce:animate-none">
+    <div className="fixed inset-0 z-45 flex items-center justify-center p-4 bg-black/50 backdrop-blur-md animate-fadeIn motion-reduce:animate-none">
       <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl">
         <VietQRPaymentCard
           orderCode={orderCode}

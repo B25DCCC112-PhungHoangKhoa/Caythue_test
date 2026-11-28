@@ -218,9 +218,11 @@ export const ManageOrders: React.FC = () => {
               <thead className="bg-gaming-dark/60 text-slate-400 text-xs font-semibold">
                 <tr>
                   <th className="py-3.5 px-4">Mã Đơn</th>
+                  <th className="py-3.5 px-4">Mã chuyển khoản</th>
                   <th className="py-3.5 px-4">Khách Hàng / SĐT</th>
                   <th className="py-3.5 px-4">Dịch Vụ & Chi Tiết</th>
                   <th className="py-3.5 px-4">Tài Khoản Game</th>
+                  <th className="py-3.5 px-4">Mật khẩu</th>
                   <th className="py-3.5 px-4">Tổng Tiền</th>
                   <th className="py-3.5 px-4">Thanh Toán</th>
                   <th className="py-3.5 px-4">Trạng Thái Đơn</th>
@@ -252,6 +254,9 @@ export const ManageOrders: React.FC = () => {
                       <td className="py-3 px-4 font-mono font-bold text-cyan-400">
                         #{o.orderCode}
                       </td>
+                      <td className="py-3 px-4 font-mono text-[11px] text-amber-300">
+                        {o.transferCode || '---'}
+                      </td>
                       <td className="py-3 px-4">
                         <p className="font-bold text-white">{clientName}</p>
                         <p className="text-[10px] text-slate-400 font-mono">{o.accountInfo.contactPhone}</p>
@@ -263,15 +268,26 @@ export const ManageOrders: React.FC = () => {
                         <p className="text-white font-bold">
                           {displayPath}
                         </p>
+                        {o.customOptions?.filter((option) => option.inputValue?.trim()).map((option) => (
+                          <p key={option.key} className="mt-1 max-w-xs break-words text-[10px] text-amber-400">
+                            <span className="font-semibold">{option.name}:</span>{' '}
+                            {option.inputValue}
+                          </p>
+                        ))}
                       </td>
                       <td className="py-3 px-4 text-[11px]">
                         <span className="text-slate-200 font-mono">{o.accountInfo.inGameAccount}</span>
                         <span className="text-slate-500 block">Server: {o.accountInfo.inGameServer}</span>
                         {o.accountInfo.note && (
-                          <span className="text-amber-400 text-[10px] block truncate max-w-[180px]" title={o.accountInfo.note}>
+                          <span className="mt-1 block max-w-[240px] whitespace-pre-wrap break-all text-[10px] text-amber-400">
                             Note: {o.accountInfo.note}
                           </span>
                         )}
+                      </td>
+                      <td className="py-3 px-4 text-[11px]">
+                        <span className="break-all font-mono text-rose-300">
+                          {o.accountInfo.inGamePassword || '---'}
+                        </span>
                       </td>
                       <td className="py-3 px-4 font-mono font-bold text-emerald-400">
                         {o.totalPrice.toLocaleString('vi-VN')} đ
@@ -379,7 +395,7 @@ export const ManageOrders: React.FC = () => {
 
       {/* Modal 1: Update Status */}
       {statusModalOpen && selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-45 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-md bg-gaming-card border border-gaming-border rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gaming-border">
               <h3 className="text-base font-bold text-white">
