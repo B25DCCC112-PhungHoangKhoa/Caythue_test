@@ -20,7 +20,7 @@ export async function handleSepayPaymentWebhook(req: Request, res: Response): Pr
   try {
     const webhookKey = process.env.SEPAY_WEBHOOK_KEY;
     if (webhookKey) {
-      const authHeader = (req.headers['x-api-key'] as string);
+      const authHeader = (req.headers['authorization'] as string);
       const expectedHeader = `Apikey ${webhookKey}`;
       if (authHeader !== expectedHeader && authHeader !== webhookKey) {
         console.warn('[SePay Webhook] Unauthorized webhook attempt:', authHeader);
