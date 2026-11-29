@@ -281,7 +281,6 @@ export const GameDetailPage: React.FC = () => {
           inGamePassword: inGamePassword,
           inGameServer: accountType,
           inGameName: '',
-          contactPhone: '',
           note: orderNote.trim(),
         },
         paymentMethod: 'VIETQR',

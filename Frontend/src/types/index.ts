@@ -79,7 +79,6 @@ export interface IAccountInfo {
   inGamePassword?: string;
   inGameServer: string;
   inGameName?: string;
-  contactPhone?: string;
   note?: string;
 }
 
@@ -199,7 +198,6 @@ export interface CreateOrderPayload {
     inGamePassword: string;
     inGameServer?: string;
     inGameName?: string;
-    contactPhone?: string;
     note?: string;
   };
   paymentMethod?: PaymentMethod;

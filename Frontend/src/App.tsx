@@ -34,7 +34,7 @@ export const App: React.FC = () => {
     if (token) {
       fetchMe();
     }
-  }, [token]);
+  }, [token, fetchMe]);
 
   return (
     <Routes>

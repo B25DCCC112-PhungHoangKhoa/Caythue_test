@@ -234,6 +234,9 @@ export const ManageOrders: React.FC = () => {
                   const clientName = typeof o.userId === 'object' && o.userId && 'name' in o.userId
                     ? o.userId.name
                     : 'Khách hàng';
+                  const clientPhone = typeof o.userId === 'object' && o.userId && 'phoneNumber' in o.userId
+                    ? o.userId.phoneNumber
+                    : null;
                   const startName = typeof o.startRankTierId === 'object' && o.startRankTierId && 'name' in o.startRankTierId
                     ? o.startRankTierId.name
                     : '---';
@@ -259,7 +262,9 @@ export const ManageOrders: React.FC = () => {
                       </td>
                       <td className="py-3 px-4">
                         <p className="font-bold text-white">{clientName}</p>
-                        <p className="text-[10px] text-slate-400 font-mono">{o.accountInfo.contactPhone}</p>
+                        {clientPhone && (
+                          <p className="text-[10px] text-slate-400 font-mono">{clientPhone}</p>
+                        )}
                       </td>
                       <td className="py-3 px-4">
                         {serviceName && (

@@ -342,13 +342,6 @@ export const OrderDetailPage: React.FC = () => {
                 <span className="text-slate-800">{order.accountInfo.inGameServer}</span>
               </div>
 
-              {order.accountInfo.contactPhone && (
-                <div className="flex justify-between">
-                  <span className="text-slate-500">SĐT/Zalo liên hệ:</span>
-                  <span className="font-bold text-orange-600">{order.accountInfo.contactPhone}</span>
-                </div>
-              )}
-
               {order.accountInfo.note && (
                 <div className="pt-2 border-t border-slate-100">
                   <span className="text-slate-400 block mb-1">Ghi chú của bạn:</span>

@@ -34,7 +34,6 @@ export const CheckoutPage: React.FC = () => {
     inGamePassword: '',
     inGameServer: 'VN',
     inGameName: '',
-    contactPhone: '',
     note: '',
   });
 
@@ -150,7 +149,6 @@ export const CheckoutPage: React.FC = () => {
           inGamePassword: formData.inGamePassword,
           inGameServer: formData.inGameServer.trim() || 'VN',
           inGameName: formData.inGameName.trim(),
-          contactPhone: formData.contactPhone.trim(),
           note: formData.note.trim(),
         },
         paymentMethod,
