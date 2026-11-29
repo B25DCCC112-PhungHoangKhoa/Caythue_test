@@ -285,7 +285,6 @@ export class DatabaseSeeder {
             inGameAccount: 'garena_pro99',
             inGamePassword: '******',
             inGameServer: 'Garena VN',
-            contactPhone: '',
             note: 'Cày ngoài giờ làm việc (sau 18h tối)'
           },
           basePrice: 110000,
@@ -308,7 +307,6 @@ export class DatabaseSeeder {
             inGameAccount: 'riot_gamer',
             inGamePassword: '******',
             inGameServer: 'VNG Riot',
-            contactPhone: '',
             note: 'Chỉ định tướng Yasuo, Yone đi mid'
           },
           basePrice: 80000,
@@ -331,7 +329,6 @@ export class DatabaseSeeder {
             inGameAccount: 'val_player_vn',
             inGamePassword: '******',
             inGameServer: 'Asia Pacific',
-            contactPhone: '',
             note: 'Ưu tiên cày ban đêm'
           },
           basePrice: 170000,

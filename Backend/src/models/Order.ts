@@ -51,7 +51,6 @@ export const orderSchema = new Schema(
       },
       inGameServer: { type: String, default: "VN" },
       inGameName: { type: String, default: "" },
-      contactPhone: { type: String, default: "" },
       note: { type: String, default: "" },
     },
     basePrice: { type: Number, required: true },

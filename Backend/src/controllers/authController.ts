@@ -22,7 +22,7 @@ export class AuthController {
   public static generateTokens(user: IUser): TokenPair {
     const accessSecret = process.env.JWT_SECRET || 'default_jwt_secret';
     const refreshSecret = process.env.JWT_REFRESH_SECRET || `${accessSecret}_refresh`;
-    const accessExpiresIn = (process.env.JWT_ACCESS_EXPIRES_IN || '15m') as any;
+    const accessExpiresIn = (process.env.JWT_ACCESS_EXPIRES_IN || '1d') as any;
     const refreshExpiresIn = (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as any;
 
     const accessPayload: AuthJwtPayload = {

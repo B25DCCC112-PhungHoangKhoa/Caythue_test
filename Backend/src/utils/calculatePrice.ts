@@ -52,7 +52,10 @@ export class PriceCalculator {
       throw new Error('Không tìm thấy chặng bậc rank hợp lệ');
     }
 
-    const basePrice = intermediateTiers.reduce((sum, tier) => sum + tier.costToNext, 0);
+    let basePrice = 0;
+    for(const tier of intermediateTiers) {
+      basePrice += tier.costToNext;
+    }
 
     // Calculate options multiplier: Express (+35%), Pick Hero (+25%)
     let multiplier = 1.0;

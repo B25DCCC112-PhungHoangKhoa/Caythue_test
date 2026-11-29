@@ -135,7 +135,6 @@ export async function handleSepayPaymentWebhook(req: Request, res: Response): Pr
       inGamePassword: '',
       inGameServer: 'VN',
       inGameName: '',
-      contactPhone: '',
       note: '',
     };
     matchedOrder.accountInfo.note = matchedOrder.accountInfo.note
