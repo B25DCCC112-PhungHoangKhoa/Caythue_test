@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Gamepad2, Lock, Mail, User, Phone, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
+import { GoogleSignInButton } from '../../components/auth/GoogleSignInButton';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -140,6 +141,8 @@ export const RegisterPage: React.FC = () => {
             )}
           </button>
         </form>
+
+        <GoogleSignInButton redirectTo="/" onError={setError} />
 
         <div className="mt-6 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
           Đã có tài khoản?{' '}

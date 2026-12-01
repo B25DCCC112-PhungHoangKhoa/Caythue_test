@@ -11,10 +11,34 @@ interface AuthState {
   isLoading: boolean;
   setTokens: (accessToken: string, refreshToken: string) => void;
   login: (payload: LoginPayload) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
   fetchMe: () => Promise<void>;
   logout: () => Promise<void>;
 }
+
+const applyAuthResponse = (
+  set: (partial: Partial<AuthState>) => void,
+  data: AuthResponse
+) => {
+  const { user } = data;
+  const accessToken = data.accessToken || data.token;
+  const refreshToken = data.refreshToken || null;
+
+  set({
+    token: accessToken,
+    refreshToken,
+    user: {
+      _id: user.id || user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      phoneNumber: user.phoneNumber,
+    },
+    isAuthenticated: true,
+    isLoading: false,
+  });
+};
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -37,23 +61,18 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const res = await axiosClient.post<AuthResponse>('/auth/login', payload);
-          const { user } = res.data;
-          const accessToken = res.data.accessToken || res.data.token;
-          const refreshToken = res.data.refreshToken || null;
+          applyAuthResponse(set, res.data);
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
 
-          set({
-            token: accessToken,
-            refreshToken,
-            user: {
-              _id: user.id || user._id,
-              name: user.name,
-              email: user.email,
-              role: user.role,
-              phoneNumber: user.phoneNumber,
-            },
-            isAuthenticated: true,
-            isLoading: false,
-          });
+      loginWithGoogle: async (credential: string) => {
+        set({ isLoading: true });
+        try {
+          const res = await axiosClient.post<AuthResponse>('/auth/google', { credential });
+          applyAuthResponse(set, res.data);
         } catch (error) {
           set({ isLoading: false });
           throw error;
@@ -64,23 +83,7 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const res = await axiosClient.post<AuthResponse>('/auth/register', payload);
-          const { user } = res.data;
-          const accessToken = res.data.accessToken || res.data.token;
-          const refreshToken = res.data.refreshToken || null;
-
-          set({
-            token: accessToken,
-            refreshToken,
-            user: {
-              _id: user.id || user._id,
-              name: user.name,
-              email: user.email,
-              role: user.role,
-              phoneNumber: user.phoneNumber,
-            },
-            isAuthenticated: true,
-            isLoading: false,
-          });
+          applyAuthResponse(set, res.data);
         } catch (error) {
           set({ isLoading: false });
           throw error;

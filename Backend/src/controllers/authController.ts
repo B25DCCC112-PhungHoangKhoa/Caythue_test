@@ -1,10 +1,12 @@
 import type { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { OAuth2Client } from 'google-auth-library';
 import { User, type IUser } from '../models/User.js';
 import type {
   RegisterRequestBody,
   LoginRequestBody,
+  GoogleAuthRequestBody,
   RefreshTokenRequestBody,
   LogoutRequestBody,
   AuthJwtPayload
@@ -154,6 +156,92 @@ export class AuthController {
         accessToken,
         refreshToken,
         token: accessToken, // Maintain backward compatibility
+        user: {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          phoneNumber: user.phoneNumber
+        }
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  public static async googleLogin(
+    req: Request<Record<string, never>, unknown, GoogleAuthRequestBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const { credential } = req.body;
+      if (!credential) {
+        res.status(400).json({
+          success: false,
+          message: 'Thiếu thông tin xác thực Google (credential)'
+        });
+        return;
+      }
+
+      const clientId = process.env.GOOGLE_CLIENT_ID;
+      if (!clientId) {
+        res.status(500).json({
+          success: false,
+          message: 'Google OAuth chưa được cấu hình trên máy chủ'
+        });
+        return;
+      }
+
+      const client = new OAuth2Client(clientId);
+      let payload;
+      try {
+        const ticket = await client.verifyIdToken({
+          idToken: credential,
+          audience: clientId
+        });
+        payload = ticket.getPayload();
+      } catch {
+        res.status(401).json({
+          success: false,
+          message: 'Token Google không hợp lệ hoặc đã hết hạn'
+        });
+        return;
+      }
+
+      if (!payload?.sub || !payload?.email || payload.email_verified === false) {
+        res.status(401).json({
+          success: false,
+          message: 'Tài khoản Google chưa xác minh email'
+        });
+        return;
+      }
+
+      const normalizedEmail = payload.email.toLowerCase().trim();
+      let user = await User.findOne({
+        $or: [{ googleId: payload.sub }, { email: normalizedEmail }]
+      });
+
+      if (!user) {
+        user = await User.create({
+          name: payload.name?.trim() || normalizedEmail.split('@')[0],
+          email: normalizedEmail,
+          googleId: payload.sub,
+          role: 'client'
+        });
+      } else if (!user.googleId) {
+        user.googleId = payload.sub;
+      }
+
+      const { accessToken, refreshToken } = AuthController.generateTokens(user);
+      user.refreshToken = refreshToken;
+      await user.save();
+
+      res.status(200).json({
+        success: true,
+        accessToken,
+        refreshToken,
+        token: accessToken,
         user: {
           id: user._id.toString(),
           name: user.name,

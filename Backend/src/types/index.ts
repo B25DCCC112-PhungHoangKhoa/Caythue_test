@@ -34,6 +34,10 @@ export interface LoginRequestBody {
   password: string;
 }
 
+export interface GoogleAuthRequestBody {
+  credential: string;
+}
+
 export interface CreateGameRequestBody {
   name: string;
   slug?: string;

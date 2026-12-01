@@ -23,7 +23,7 @@ export async function handleSepayPaymentWebhook(req: Request, res: Response): Pr
       const authHeader = (req.headers['authorization'] as string);
       const expectedHeader = `Apikey ${webhookKey}`;
       if (authHeader !== expectedHeader && authHeader !== webhookKey) {
-        console.warn('[SePay Webhook] Unauthorized webhook attempt:', authHeader);
+        console.warn('[SePay Webhook] Chưa được xác thực:', authHeader);
         res.status(401).json({ success: false, message: 'Unauthorized' });
         return;
       }
@@ -34,8 +34,8 @@ export async function handleSepayPaymentWebhook(req: Request, res: Response): Pr
 
     // Chỉ tiền vào ('in')
     if (payload.transferType && payload.transferType.toLowerCase() === 'out') {
-      console.log('[SePay Webhook] Ignored outgoing transfer');
-      res.status(200).json({ success: true, message: 'Ignored outgoing transfer' });
+      console.log('[SePay Webhook] Bỏ qua tiền ra (outgoing transfer), không xử lý đơn hàng.');
+      res.status(200).json({ success: true, message: 'Bỏ qua tiền ra' });
       return;
     }
 
